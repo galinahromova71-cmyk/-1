@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FINAXIS | Персональное финансовое предложение: Бухгалтерия + CFO</title>
+    
+    <!-- Подключение шрифта Inter для строгой финансовой типографики -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0F172A',
+                        slateCard: '#1E293B',
+                        emeraldDeep: '#047857',
+                        goldAccent: '#B45309',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые настройки, защита от горизонтального скролла и подсветки тапов на мобильных */
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Увеличенная область касания (36px) для комфортного управления ползунками на смартфоне */
+        input[type="range"].premium-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 36px;
+            background: transparent;
+            outline: none;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+
+        input[type="range"].premium-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 999px;
+        }
+
+        input[type="range"].premium-slider::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 999px;
+        }
+
+        input[type="range"].premium-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            margin-top: -9px;
+            border-radius: 50%;
+            background: #0F172A;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"].premium-slider::-webkit-slider-thumb:hover,
+        input[type="range"].premium-slider:active::-webkit-slider-thumb {
+            transform: scale(1.12);
+            background: #047857;
+        }
+
+        input[type="range"].premium-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0F172A;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        /* Слайдер на темном фоне (ROI блок) с увеличенной зоной тапа */
+        input[type="range"].dark-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 36px;
+            background: transparent;
+            outline: none;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+
+        input[type="range"].dark-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 999px;
+        }
+
+        input[type="range"].dark-slider::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 999px;
+        }
+
+        input[type="range"].dark-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            margin-top: -8px;
+            border-radius: 50%;
+            background: #10B981;
+            border: 3px solid #0F172A;
+            box-shadow: 0 0 0 2px #10B981;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].dark-slider::-webkit-slider-thumb:hover,
+        input[type="range"].dark-slider:active::-webkit-slider-thumb {
+            transform: scale(1.15);
+        }
+
+        /* Плавное появление элементов и мобильных bottom-sheet окон */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        @keyframes sheetUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-sheet-up {
+            animation: sheetUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Стили для печати PDF-сводки */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-summary-area, #print-summary-area * {
+                visibility: visible;
+            }
+            #print-summary-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                color: black;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="pb-36 sm:pb-28 selection:bg-slate-900 selection:text-white">
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ И ПЕРСОНАЛИЗАЦИИ -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Логотип (тройной тап возвращает панель CRM, если она скрыта для клиента) -->
+            <div onclick="handleLogoTap()" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold tracking-tight text-xs sm:text-sm shadow-sm">
+                    FX
+                </div>
+                <div>
+                    <div class="font-semibold text-slate-900 tracking-tight leading-none text-xs sm:text-base">
+                        FINAXIS <span class="text-slate-400 font-normal hidden sm:inline">| Москва</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">
+                        Бухгалтерский аутсорсинг и практика CFO
+                    </div>
+                </div>
+            </div>
+
+            <!-- Персонализированный бейдж клиента + кнопка CRM-телеметрии -->
+            <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 justify-end">
+                <button type="button" onclick="openPersonalizeModal()" title="Изменить данные клиента" class="group flex items-center gap-1.5 sm:gap-2 bg-slate-100 hover:bg-slate-200/70 active:bg-slate-200 transition px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/80 text-left min-w-0 max-w-[215px] sm:max-w-none">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <div class="text-[11px] sm:text-xs leading-tight truncate">
+                        <span class="text-slate-500 hidden md:inline">Для: </span>
+                        <span id="header-company-name" class="font-semibold text-slate-900">ООО «Вектор Логистик»</span>
+                        <span id="header-client-name" class="text-slate-500 hidden sm:inline"> • Александр</span>
+                    </div>
+                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                </button>
+
+                <!-- Кнопка демонстрации Блока 7 (Телеметрия для отдела продаж) -->
+                <button type="button" id="crm-header-btn" onclick="toggleTelemetryDrawer()" class="flex items-center gap-1.5 sm:gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shadow-sm shrink-0">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                    </span>
+                    <span class="hidden sm:inline">CRM-телеметрия</span>
+                    <span id="lead-score-pill" class="bg-slate-800 border border-slate-700 text-emerald-400 px-1.5 py-0.5 rounded-md tabular-nums font-semibold">72</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-12 space-y-6 sm:space-y-14">
+
+        <!-- HERO-БЛОК: ПОЗИЦИОНИРОВАНИЕ ТАНДЕМА + КАРТОЧКА КОМПАНИИ КЛИЕНТА -->
+        <section class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] sm:text-xs font-medium text-slate-600 shadow-2xs mb-3 sm:mb-4">
+                <span class="text-emerald-600 font-semibold">Предложение № 24-11</span>
+                <span class="text-slate-300">•</span>
+                <span>Актуально 7 рабочих дней</span>
+            </div>
+
+            <!-- Явная карточка адресата КП (гарантированно видна полностью на любом мобильном экране) -->
+            <div onclick="openPersonalizeModal()" class="mb-4 sm:mb-5 bg-white border border-slate-200/90 hover:border-slate-300 active:bg-slate-50 rounded-2xl p-3.5 sm:p-4 shadow-2xs flex items-center justify-between gap-3 cursor-pointer transition">
+                <div class="min-w-0">
+                    <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                        Подготовлено персонально для компании
+                    </div>
+                    <div class="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span id="hero-company-name" class="text-sm sm:text-base font-bold text-slate-900 break-words">ООО «Вектор Логистик»</span>
+                        <span id="hero-client-name" class="text-xs sm:text-sm text-slate-500">• Александр</span>
+                    </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-xl">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                    <span>Изменить</span>
+                </span>
+            </div>
+
+            <h1 class="text-[22px] sm:text-4xl font-bold text-slate-900 tracking-tight leading-[1.22]">
+                Финансовая архитектура вашего бизнеса: <span class="text-slate-500 font-normal">налоговая защита и управление чистой прибылью</span>
+            </h1>
+            <p class="mt-3 sm:mt-4 text-xs sm:text-base text-slate-600 leading-relaxed">
+                Бухгалтерия отвечает за прошлое и спокойствие перед ФНС. Финансовый директор (CFO) отвечает за будущее и деньги на ваших счетах. Настройте параметры ниже, чтобы собрать оптимальную конфигурацию и увидеть её окупаемость в цифрах.
+            </p>
+        </section>
+
+        <!-- БЛОК 1: КАЛИБРОВКА БИЗНЕСА (30 СЕКУНД) -->
+        <section id="block-calibration" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-5 sm:pb-6 border-b border-slate-100">
+                <div>
+                    <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Шаг 1 • Калибровка</div>
+                    <h2 class="text-base sm:text-xl font-semibold text-slate-900 mt-0.5 sm:mt-1">Вводные параметры компании</h2>
+                </div>
+                <!-- Переключатель главного фокуса -->
+                <div class="grid grid-cols-3 sm:flex gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                    <button type="button" onclick="setFocusMode('shield')" id="focus-shield" class="focus-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition text-center">
+                        <span class="sm:hidden">Броня</span>
+                        <span class="hidden sm:inline">Только порядок (Броня)</span>
+                    </button>
+                    <button type="button" onclick="setFocusMode('growth')" id="focus-growth" class="focus-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition text-center">
+                        <span class="sm:hidden">+ CFO</span>
+                        <span class="hidden sm:inline">Рост прибыли (+CFO)</span>
+                    </button>
+                    <button type="button" onclick="setFocusMode('tandem')" id="focus-tandem" class="focus-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition text-center">
+                        <span class="sm:hidden">Всё сразу</span>
+                        <span class="hidden sm:inline">Полный контроль</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Система налогообложения -->
+            <div class="mt-5 sm:mt-6">
+                <label class="block text-xs font-medium text-slate-500 mb-2.5">Система налогообложения</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+                    <button type="button" onclick="setTaxSystem('patent')" data-tax="patent" class="tax-btn py-2.5 px-3 rounded-xl border text-left transition min-h-[56px]">
+                        <div class="text-xs sm:text-sm font-semibold">Патент / АУСН</div>
+                        <div class="text-[10px] sm:text-[11px] opacity-75 mt-0.5">Микробизнес и ИП</div>
+                    </button>
+                    <button type="button" onclick="setTaxSystem('usn6')" data-tax="usn6" class="tax-btn py-2.5 px-3 rounded-xl border text-left transition min-h-[56px]">
+                        <div class="text-xs sm:text-sm font-semibold">УСН Доходы (6%)</div>
+                        <div class="text-[10px] sm:text-[11px] opacity-75 mt-0.5">Услуги, IT, консалтинг</div>
+                    </button>
+                    <button type="button" onclick="setTaxSystem('usn15')" data-tax="usn15" class="tax-btn py-2.5 px-3 rounded-xl border text-left transition min-h-[56px]">
+                        <div class="text-xs sm:text-sm font-semibold">УСН Д–Р (15%)</div>
+                        <div class="text-[10px] sm:text-[11px] opacity-75 mt-0.5">Торговля, производство</div>
+                    </button>
+                    <button type="button" onclick="setTaxSystem('osno')" data-tax="osno" class="tax-btn py-2.5 px-3 rounded-xl border text-left transition min-h-[56px]">
+                        <div class="text-xs sm:text-sm font-semibold">ОСНО (с НДС)</div>
+                        <div class="text-[10px] sm:text-[11px] opacity-75 mt-0.5">B2B-контракты, импорт</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Три ползунка параметров + кнопки точной коррекции для пальца -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8 mt-6 sm:mt-8">
+                <!-- Выручка -->
+                <div class="bg-slate-50/80 rounded-xl p-3.5 sm:p-4 border border-slate-100">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-medium text-slate-600">Выручка в месяц</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="adjustParam('revenue', -1)" aria-label="Уменьшить выручку" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center text-sm font-semibold">−</button>
+                            <span id="val-revenue" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums min-w-[74px] text-center">18 млн ₽</span>
+                            <button type="button" onclick="adjustParam('revenue', 1)" aria-label="Увеличить выручку" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center text-sm font-semibold">+</button>
+                        </div>
+                    </div>
+                    <input type="range" id="slider-revenue" min="1" max="100" step="1" value="18" class="premium-slider" oninput="handleParamChange()">
+                    <div class="flex justify-between text-[11px] text-slate-400 tabular-nums">
+                        <span>1 млн ₽</span>
+                        <span>50 млн ₽</span>
+                        <span>100 млн ₽</span>
+                    </div>
+                </div>
+
+                <!-- Операции / Документы -->
+                <div class="bg-slate-50/80 rounded-xl p-3.5 sm:p-4 border border-slate-100">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-medium text-slate-600">Операций в мес.</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="adjustParam('operations', -10)" aria-label="Уменьшить операции" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center text-sm font-semibold">−</button>
+                            <span id="val-operations" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums min-w-[68px] text-center">140 шт.</span>
+                            <button type="button" onclick="adjustParam('operations', 10)" aria-label="Увеличить операции" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center text-sm font-semibold">+</button>
+                        </div>
+                    </div>
+                    <input type="range" id="slider-operations" min="20" max="800" step="10" value="140" class="premium-slider" oninput="handleParamChange()">
+                    <div class="flex justify-between text-[11px] text-slate-400 tabular-nums">
+                        <span>20</span>
+                        <span>400</span>
+                        <span>800+</span>
+                    </div>
+                </div>
+
+                <!-- Сотрудники -->
+                <div class="bg-slate-50/80 rounded-xl p-3.5 sm:p-4 border border-slate-100">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-medium text-slate-600">Сотрудников в штате</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="adjustParam('employees', -1)" aria-label="Уменьшить сотрудников" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center text-sm font-semibold">−</button>
+                            <span id="val-employees" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums min-w-[64px] text-center">16 чел.</span>
+                            <button type="button" onclick="adjustParam('employees', 1)" aria-label="Увеличить сотрудников" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center text-sm font-semibold">+</button>
+                        </div>
+                    </div>
+                    <input type="range" id="slider-employees" min="1" max="100" step="1" value="16" class="premium-slider" oninput="handleParamChange()">
+                    <div class="flex justify-between text-[11px] text-slate-400 tabular-nums">
+                        <span>1 чел.</span>
+                        <span>50 чел.</span>
+                        <span>100 чел.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭКСПРЕСС-ДИАГНОСТИКА «СЛЕПЫХ ЗОН» (Идея практикующего CFO) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 sm:mb-6">
+                <div>
+                    <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700">Шаг 2 • Экспресс-диагностика CFO</div>
+                    <h2 class="text-base sm:text-xl font-semibold text-slate-900 mt-0.5 sm:mt-1">Тест на финансовые «слепые зоны»</h2>
+                </div>
+                <p class="text-xs text-slate-500 max-w-md">
+                    Нажмите на подходящий вариант — при выборе ответа «Нет / На глаз» система автоматически подсветит и добавит нужный модуль CFO в расчёт ниже.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4" id="diagnostic-cards">
+                <!-- Вопрос 1 -->
+                <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between transition bg-slate-50/40" id="diag-card-cashflow">
+                    <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+                        «Знаете ли вы точно, сколько денег можно вывести в дивиденды сегодня, не создав кассовый разрыв через 3 недели?»
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                        <button type="button" onclick="toggleBlindSpot('cashflow', false)" id="diag-btn-cashflow-yes" class="flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border transition active:scale-[0.98] cursor-pointer">
+                            Да, считаем
+                        </button>
+                        <button type="button" onclick="toggleBlindSpot('cashflow', true)" id="diag-btn-cashflow-no" class="flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border transition active:scale-[0.98] cursor-pointer">
+                            Нет / На глаз
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Вопрос 2 -->
+                <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between transition bg-slate-50/40" id="diag-card-pnl">
+                    <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+                        «Видите ли вы до 10-го числа реальную чистую прибыль (не остаток на счете!) в разрезе каждого направления или проекта?»
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                        <button type="button" onclick="toggleBlindSpot('pnl', false)" id="diag-btn-pnl-yes" class="flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border transition active:scale-[0.98] cursor-pointer">
+                            Да, видим
+                        </button>
+                        <button type="button" onclick="toggleBlindSpot('pnl', true)" id="diag-btn-pnl-no" class="flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border transition active:scale-[0.98] cursor-pointer">
+                            Нет / В Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Вопрос 3 -->
+                <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between transition bg-slate-50/40" id="diag-card-unit">
+                    <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+                        «Уверены ли вы, что в прайсе нет товаров или клиентов, которые генерируют оборот, но сжирают маржу в минус?»
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                        <button type="button" onclick="toggleBlindSpot('unit', false)" id="diag-btn-unit-yes" class="flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border transition active:scale-[0.98] cursor-pointer">
+                            Уверены
+                        </button>
+                        <button type="button" onclick="toggleBlindSpot('unit', true)" id="diag-btn-unit-no" class="flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border transition active:scale-[0.98] cursor-pointer">
+                            Не проверяли
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: КОНСТРУКТОР «БРОНЯ + ТУРБИНА» -->
+        <section id="block-constructor" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Шаг 3 • Конфигуратор решения</div>
+                    <h2 class="text-base sm:text-xl font-semibold text-slate-900 mt-0.5 sm:mt-1">Соберите ваш финансовый контур</h2>
+                </div>
+                <div class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="applyCfoPreset('none')" class="text-[11px] sm:text-xs font-medium px-2 sm:px-3 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 text-slate-700 transition text-center">
+                        <span class="sm:hidden">Только учёт</span>
+                        <span class="hidden sm:inline">Только бухгалтерия</span>
+                    </button>
+                    <button type="button" onclick="applyCfoPreset('recommended')" class="text-[11px] sm:text-xs font-medium px-2 sm:px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 active:bg-emerald-200/70 text-emerald-800 transition text-center">
+                        <span class="sm:hidden">Тандем</span>
+                        <span class="hidden sm:inline">Рекомендованный тандем</span>
+                    </button>
+                    <button type="button" onclick="applyCfoPreset('all')" class="text-[11px] sm:text-xs font-medium px-2 sm:px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-white transition text-center">
+                        <span class="sm:hidden">Всё (-20%)</span>
+                        <span class="hidden sm:inline">Полный контроль CFO (-20%)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+                
+                <!-- ЛЕВАЯ КОЛОНКА: УРОВЕНЬ 1 «БРОНЯ» (БУХГАЛТЕРСКИЙ АУТСОРСИНГ) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+                    <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5 sm:gap-3">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">Уровень 1 • База</span>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900">«Броня»: Бухгалтерия</h3>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div id="accounting-total-price" class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">49 500 ₽</div>
+                            <div class="text-[11px] text-slate-400">в месяц</div>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+                        Полное ведение бухгалтерского, налогового и кадрового учета. Защита от блокировок по 115-ФЗ и финансовых санкций.
+                    </p>
+
+                    <ul class="mt-4 space-y-2.5 text-xs text-slate-700">
+                        <li class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-slate-900 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong>Команда из 3 специалистов:</strong> ведущий главбух, расчетчик зарплаты и налоговый методолог</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-slate-900 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong>Легальная налоговая оптимизация</strong> и предварительный расчет налогов за 15 дней до уплаты</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-slate-900 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong>Ответы на требования ФНС</strong> и сопровождение камеральных проверок без вашего участия</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-slate-900 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong>Страховка ответственности на 10 млн ₽:</strong> пени и штрафы по нашей вине платим мы</span>
+                        </li>
+                    </ul>
+
+                    <!-- Дополнительные опции бухгалтерии -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Специфика бизнеса (опционально)</div>
+                        <div class="space-y-2">
+                            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50 active:bg-slate-100/70 cursor-pointer transition select-none">
+                                <div class="flex items-center gap-3 pr-2">
+                                    <input type="checkbox" id="addon-ved" onchange="handleParamChange()" class="w-4 h-4 rounded accent-slate-900 shrink-0">
+                                    <div>
+                                        <div class="text-xs font-medium text-slate-800">ВЭД и валютный контроль</div>
+                                        <div class="text-[11px] text-slate-400">Импорт/экспорт, паспорта сделок</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-700 tabular-nums shrink-0">+15 000 ₽</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50 active:bg-slate-100/70 cursor-pointer transition select-none">
+                                <div class="flex items-center gap-3 pr-2">
+                                    <input type="checkbox" id="addon-marketplace" onchange="handleParamChange()" class="w-4 h-4 rounded accent-slate-900 shrink-0">
+                                    <div>
+                                        <div class="text-xs font-medium text-slate-800">Учет маркетплейсов</div>
+                                        <div class="text-[11px] text-slate-400">Сверка отчетов WB, Ozon, Яндекс</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-700 tabular-nums shrink-0">+12 000 ₽</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50 active:bg-slate-100/70 cursor-pointer transition select-none">
+                                <div class="flex items-center gap-3 pr-2">
+                                    <input type="checkbox" id="addon-military" onchange="handleParamChange()" class="w-4 h-4 rounded accent-slate-900 shrink-0">
+                                    <div>
+                                        <div class="text-xs font-medium text-slate-800">Воинский учет под ключ</div>
+                                        <div class="text-[11px] text-slate-400">Защита от штрафов до 500 000 ₽</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-700 tabular-nums shrink-0">+8 000 ₽</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ПРАВАЯ КОЛОНКА: УРОВЕНЬ 2 «ТУРБИНА» (МОДУЛЬНЫЙ CFO) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+                    <div class="flex items-start justify-between gap-2.5 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Уровень 2 • Рост</span>
+                                    <span id="cfo-discount-badge" class="hidden text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                                        Выгода -15%
+                                    </span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900">«Турбина»: Модульный CFO</h3>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="flex flex-col sm:flex-row sm:items-baseline justify-end sm:gap-2">
+                                <span id="cfo-raw-price" class="hidden text-[11px] sm:text-xs text-slate-400 line-through tabular-nums">0 ₽</span>
+                                <span id="cfo-total-price" class="text-base sm:text-xl font-bold text-emerald-700 tabular-nums">0 ₽</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400">в месяц</div>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+                        Не обязательно нанимать дорогого финдира в штат. Нажмите на нужный модуль CFO ниже, чтобы включить или отключить его в расчёте. При выборе от 2 модулей действует пакетная скидка.
+                    </p>
+
+                    <!-- Сетка 4 модулей CFO -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4" id="cfo-modules-grid">
+                        <!-- Карточки рендерятся динамически через JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: СИМУЛЯТОР ОКУПАЕМОСТИ (ROI-КАЛЬКУЛЯТОР CFO) -->
+        <section id="block-roi" class="rounded-2xl bg-slate-900 text-white p-5 sm:p-8 shadow-md relative overflow-hidden">
+            <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+            <div id="roi-active-view" class="relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 sm:pb-6 border-b border-slate-800">
+                    <div>
+                        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                            <span>Экономика решения • Расчет окупаемости</span>
+                        </div>
+                        <h2 class="text-lg sm:text-2xl font-bold text-white mt-1 leading-snug">
+                            Как услуги CFO превращаются из расхода в источник прибыли
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1.5 max-w-2xl">
+                            По статистике внедрения управленческого учета в московских компаниях, бизнес находит от 2,5% до 6% скрытых потерь и резервов роста маржи в первые 60 дней.
+                        </p>
+                    </div>
+
+                    <!-- Ползунок сценария оптимизации -->
+                    <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 sm:p-4 lg:w-72 shrink-0">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="text-slate-300">Сценарий эффекта:</span>
+                            <span id="roi-scenario-label" class="font-semibold text-emerald-400">Реалистичный (3.5%)</span>
+                        </div>
+                        <input type="range" id="slider-roi-rate" min="2.0" max="6.0" step="0.5" value="3.5" class="dark-slider" oninput="handleParamChange()">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>Осторожный 2%</span>
+                            <span>База 4%</span>
+                            <span>Макс 6%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 ключевые метрики ROI -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6 mt-5 sm:mt-6">
+                    <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-slate-400">Потенциал высвобождения прибыли</div>
+                        <div id="roi-unlocked-profit" class="text-xl sm:text-3xl font-bold text-emerald-400 mt-1 tabular-nums">+630 000 ₽</div>
+                        <div class="text-[11px] text-slate-400 mt-1">в месяц за счет контроля затрат и маржи</div>
+                    </div>
+
+                    <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-slate-400">Инвестиции в весь Тандем</div>
+                        <div id="roi-total-cost" class="text-xl sm:text-3xl font-bold text-white mt-1 tabular-nums">121 500 ₽</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Бухгалтерия + выбранные модули CFO</div>
+                    </div>
+
+                    <div class="bg-emerald-950/50 border border-emerald-700/40 rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-emerald-300">Чистый эффект для собственника</div>
+                        <div id="roi-net-gain" class="text-xl sm:text-3xl font-bold text-white mt-1 tabular-nums">+508 500 ₽</div>
+                        <div id="roi-cost-share" class="text-[11px] text-emerald-300/90 mt-1">Наши услуги — всего 19% от новой прибыли</div>
+                    </div>
+                </div>
+
+                <!-- Визуальная шкала соотношения затрат и выгоды -->
+                <div class="mt-6 pt-5 border-t border-slate-800">
+                    <div class="flex justify-between text-xs text-slate-300 mb-2">
+                        <span>Доля стоимости аутсорсинга в потенциальной дополнительной прибыли</span>
+                        <span id="roi-multiple-badge" class="font-semibold text-emerald-400 tabular-nums">Окупаемость ×5.2</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex">
+                        <div id="roi-bar-cost" class="bg-slate-400 h-full transition-all duration-300" style="width: 19%"></div>
+                        <div id="roi-bar-profit" class="bg-emerald-500 h-full transition-all duration-300" style="width: 81%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Оплата FINAXIS</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Остается в бизнесе</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Состояние, когда ни один модуль CFO не выбран (Фрейминг упущенной выгоды) -->
+            <div id="roi-empty-view" class="hidden relative z-10 py-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="max-w-2xl">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-amber-400">Внимание • Зона упущенной выгоды</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mt-1">
+                            Сейчас выбрана только бухгалтерия. Около <span id="roi-missed-amount" class="text-amber-400 tabular-nums">540 000 ₽/мес</span> остаются вне контроля.
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                            Бухгалтер корректно посчитает налоги по закрытым документам, но не предупредит о кассовом разрыве и не покажет, какое направление тянет рентабельность вниз.
+                        </p>
+                    </div>
+                    <button type="button" onclick="applyCfoPreset('recommended')" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-5 py-3.5 rounded-xl transition shadow-lg">
+                        Подключить базовый CFO и рассчитать ROI
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: ИНТЕРАКТИВНЫЙ БАТТЛ «ШТАТ В МОСКВЕ VS НАШ ТАНДЕМ» -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pb-5 sm:pb-6 border-b border-slate-100">
+                <div>
+                    <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Сравнение альтернатив • Рынок Москвы</div>
+                    <h2 class="text-base sm:text-xl font-semibold text-slate-900 mt-0.5 sm:mt-1">Свой штат в офисе vs Аутсорс-тандем FINAXIS</h2>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200/80 px-3.5 sm:px-4 py-2 rounded-xl flex sm:block items-center justify-between text-right">
+                    <div class="text-[11px] text-emerald-700 font-medium">Прямая экономия за год</div>
+                    <div id="battle-annual-savings" class="text-base sm:text-xl font-bold text-emerald-800 tabular-nums">3 840 000 ₽</div>
+                </div>
+            </div>
+
+            <!-- Компактная визуальная сводка на одном экране для смартфонов -->
+            <div class="lg:hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-600">Штат в Москве (с налогами ФОТ)</span>
+                        <span id="mobile-inhouse-summary" class="font-bold text-slate-900 tabular-nums">441 500 ₽/мес</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="bg-slate-600 h-full w-full"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="font-medium text-emerald-800">Команда FINAXIS</span>
+                        <span id="mobile-our-summary" class="font-bold text-emerald-700 tabular-nums">121 500 ₽/мес</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="mobile-our-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 28%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
+                <!-- Вариант А: Штат в Москве -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400">Вариант А</span>
+                            <h3 class="text-base font-bold text-slate-900">Собственный штат в Москве</h3>
+                        </div>
+                        <div class="text-right">
+                            <div id="inhouse-monthly-total" class="text-lg font-bold text-slate-800 tabular-nums">441 500 ₽</div>
+                            <div class="text-[11px] text-slate-400">реальные затраты / мес</div>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-5">
+                        <div class="bg-slate-500 h-full w-full"></div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between py-1.5 border-b border-slate-200/60">
+                            <span class="text-slate-600">Главный бухгалтер (оклад net, Москва)</span>
+                            <span id="inhouse-acc-salary" class="font-semibold text-slate-800 tabular-nums">150 000 ₽</span>
+                        </div>
+                        <div id="inhouse-cfo-row" class="flex justify-between py-1.5 border-b border-slate-200/60">
+                            <span class="text-slate-600">Финансовый директор (оклад net, Москва)</span>
+                            <span id="inhouse-cfo-salary" class="font-semibold text-slate-800 tabular-nums">255 000 ₽</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-200/60">
+                            <span class="text-slate-600">Страховые взносы и НДФЛ (~43% к net)</span>
+                            <span id="inhouse-taxes" class="font-semibold text-rose-700 tabular-nums">+174 000 ₽</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-200/60">
+                            <span class="text-slate-600">1С, ЭДО, ИТС, рабочее место, отпускные (резерв)</span>
+                            <span id="inhouse-overhead" class="font-semibold text-slate-800 tabular-nums">+55 000 ₽</span>
+                        </div>
+                        <div class="flex justify-between pt-1 text-slate-500">
+                            <span>Финансовая ответственность за ошибки</span>
+                            <span class="font-medium text-rose-700">Макс. 1 оклад по ТК РФ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вариант Б: FINAXIS -->
+                <div class="rounded-xl border-2 border-slate-900 bg-white p-4 sm:p-5 relative">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="text-xs font-semibold text-emerald-700">Вариант Б • Ваш выбор</span>
+                            <h3 class="text-base font-bold text-slate-900">Команда FINAXIS по договору</h3>
+                        </div>
+                        <div class="text-right">
+                            <div id="our-monthly-total" class="text-lg font-bold text-emerald-700 tabular-nums">121 500 ₽</div>
+                            <div class="text-[11px] text-slate-500">фиксировано / мес</div>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-5">
+                        <div id="our-cost-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 28%"></div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between py-1.5 border-b border-slate-100">
+                            <span class="text-slate-600">Ведение бухгалтерии и налогов («Броня»)</span>
+                            <span id="our-acc-part" class="font-semibold text-slate-900 tabular-nums">49 500 ₽</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-100">
+                            <span class="text-slate-600">Выбранные модули CFO («Турбина»)</span>
+                            <span id="our-cfo-part" class="font-semibold text-emerald-700 tabular-nums">72 000 ₽</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-100">
+                            <span class="text-slate-600">Налоги с ФОТ, больничные и поиск замены</span>
+                            <span class="font-semibold text-emerald-700">0 ₽ (наша забота)</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-100">
+                            <span class="text-slate-600">Облачная 1С, настройка дашбордов и методология</span>
+                            <span class="font-semibold text-slate-900">Включено в тариф</span>
+                        </div>
+                        <div class="flex justify-between pt-1 text-slate-500">
+                            <span>Финансовая гарантия по договору</span>
+                            <span class="font-semibold text-slate-900">Застраховано на 10 млн ₽</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: ДОРОЖНАЯ КАРТА ЗАПУСКА ЗА 30 ДНЕЙ -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 sm:mb-6">
+                <div>
+                    <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Бесшовный переход</div>
+                    <h2 class="text-base sm:text-xl font-semibold text-slate-900 mt-0.5 sm:mt-1">Дорожная карта запуска за 30 дней</h2>
+                </div>
+                <div class="text-xs text-slate-500">
+                    Ваше время за весь месяц: <strong class="text-slate-900">~2,5 часа</strong>
+                </div>
+            </div>
+
+            <!-- Вкладки 4 недель -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mb-4 sm:mb-5">
+                <button type="button" onclick="selectRoadmapWeek(1)" id="week-tab-1" class="week-tab p-2.5 sm:p-3 rounded-xl border text-left transition min-h-[56px] active:scale-[0.98]">
+                    <div class="text-[10px] sm:text-[11px] font-semibold uppercase opacity-75">Неделя 1</div>
+                    <div class="text-xs sm:text-sm font-semibold mt-0.5">Аудит и доступ</div>
+                </button>
+                <button type="button" onclick="selectRoadmapWeek(2)" id="week-tab-2" class="week-tab p-2.5 sm:p-3 rounded-xl border text-left transition min-h-[56px] active:scale-[0.98]">
+                    <div class="text-[10px] sm:text-[11px] font-semibold uppercase opacity-75">Неделя 2</div>
+                    <div class="text-xs sm:text-sm font-semibold mt-0.5">Перенос баз</div>
+                </button>
+                <button type="button" onclick="selectRoadmapWeek(3)" id="week-tab-3" class="week-tab p-2.5 sm:p-3 rounded-xl border text-left transition min-h-[56px] active:scale-[0.98]">
+                    <div class="text-[10px] sm:text-[11px] font-semibold uppercase opacity-75">Неделя 3</div>
+                    <div class="text-xs sm:text-sm font-semibold mt-0.5">Отчеты CFO</div>
+                </button>
+                <button type="button" onclick="selectRoadmapWeek(4)" id="week-tab-4" class="week-tab p-2.5 sm:p-3 rounded-xl border text-left transition min-h-[56px] active:scale-[0.98]">
+                    <div class="text-[10px] sm:text-[11px] font-semibold uppercase opacity-75">Неделя 4</div>
+                    <div class="text-xs sm:text-sm font-semibold mt-0.5">Автопилот</div>
+                </button>
+            </div>
+
+            <!-- Контент активной недели -->
+            <div id="roadmap-content" class="bg-slate-50 rounded-xl border border-slate-200/80 p-4 sm:p-5 animate-fade-in">
+                <!-- Заполняется через JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- БЛОК 6: УМНЫЙ STICKY FOOTER С УЧЕТОМ SAFE-AREA IPHONE И TELEGRAM WEBVIEW -->
+    <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)]">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
+            <!-- Итоговые цифры -->
+            <div class="flex items-center justify-between w-full sm:w-auto gap-3 sm:gap-6">
+                <div>
+                    <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <span id="footer-config-label">Броня + 2 модуля CFO</span>
+                        <span id="footer-discount-tag" class="text-emerald-700 font-semibold">(-10%)</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="footer-total-price" class="text-lg sm:text-2xl font-bold text-slate-900 tabular-nums">121 500 ₽</span>
+                        <span class="text-xs text-slate-500">/ мес</span>
+                    </div>
+                </div>
+
+                <div class="hidden md:block h-8 w-px bg-slate-200"></div>
+
+                <div class="text-right sm:text-left">
+                    <div class="text-[10px] sm:text-[11px] text-slate-400">Выгода vs штат</div>
+                    <div id="footer-annual-savings" class="text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">+3 840 000 ₽/год</div>
+                </div>
+            </div>
+
+            <!-- 3 сценария конверсии в одну аккуратную строку под большой палец -->
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                <button type="button" onclick="openActionModal('pdf')" title="Скачать или скопировать сводку для партнера" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs font-medium transition flex items-center justify-center gap-1.5 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="hidden lg:inline">Сводка / PDF</span>
+                </button>
+
+                <button type="button" onclick="openActionModal('zoom')" class="h-11 sm:h-auto px-2.5 sm:px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 active:bg-slate-100 text-slate-800 text-[11px] sm:text-xs font-medium transition shrink-0 whitespace-nowrap">
+                    <span class="sm:hidden">Zoom CFO</span>
+                    <span class="hidden sm:inline">Zoom с CFO (15 мин)</span>
+                </button>
+
+                <button type="button" onclick="openActionModal('audit')" class="flex-1 sm:flex-initial h-11 sm:h-auto bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-5 py-2.5 rounded-xl transition shadow-sm text-center truncate">
+                    <span class="sm:hidden">Фиксация + Аудит</span>
+                    <span class="hidden sm:inline">Зафиксировать + Бесплатный аудит</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЕЙСТВИЙ (Bottom Sheet на мобильных устройствах / диалог на десктопе) -->
+    <div id="action-modal" onclick="if(event.target === this) closeActionModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full border-t sm:border border-slate-200 shadow-2xl overflow-hidden animate-sheet-up max-h-[90dvh] flex flex-col">
+            <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+                <div class="w-10 h-1 rounded-full bg-slate-300"></div>
+            </div>
+            <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 id="modal-title" class="text-sm sm:text-base font-bold text-slate-900 pr-2">Фиксация условий</h3>
+                <button type="button" onclick="closeActionModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg bg-slate-100/80">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 overflow-y-auto">
+                <!-- Контент подставляется динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПЕРСОНАЛИЗАЦИИ (Bottom Sheet на мобильных) -->
+    <div id="personalize-modal" onclick="if(event.target === this) closePersonalizeModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full border-t sm:border border-slate-200 shadow-2xl overflow-hidden animate-sheet-up">
+            <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+                <div class="w-10 h-1 rounded-full bg-slate-300"></div>
+            </div>
+            <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Настройка предложения</span>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Данные вашей компании</h3>
+                </div>
+                <button type="button" onclick="closePersonalizeModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg bg-slate-100/80">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Название компании</label>
+                    <input type="text" id="input-company-name" value="ООО «Вектор Логистик»" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-slate-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Ваше имя</label>
+                    <input type="text" id="input-client-name" value="Александр" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-slate-900">
+                </div>
+                <button type="button" onclick="savePersonalization()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-3 rounded-xl transition">
+                    Применить к расчету
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЛОК 7: ВЫДВИЖНАЯ ПАНЕЛЬ ТЕЛЕМЕТРИИ ДЛЯ ОТДЕЛА ПРОДАЖ (LIVE DEMO) -->
+    <aside id="telemetry-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-slate-900 text-white shadow-2xl border-l border-slate-800 transform translate-x-full transition-transform duration-300 flex flex-col pb-[env(safe-area-inset-bottom)]">
+        <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Блок 7 • Невидимая аналитика</span>
+                </div>
+                <h3 class="text-sm font-bold text-white mt-0.5">События в CRM менеджера</h3>
+            </div>
+            <button type="button" onclick="toggleTelemetryDrawer()" class="text-slate-400 hover:text-white p-2 rounded-lg bg-slate-800">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Индекс прогрева лида -->
+        <div class="p-4 sm:p-5 bg-slate-800/50 border-b border-slate-800">
+            <div class="flex justify-between items-baseline mb-1.5">
+                <span class="text-xs text-slate-400">Lead Score (готовность к сделке)</span>
+                <span id="drawer-score-text" class="text-lg font-bold text-emerald-400 tabular-nums">72 / 100</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                <div id="drawer-score-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 72%"></div>
+            </div>
+            <p id="drawer-sales-hint" class="text-[11px] text-slate-300 mt-3 leading-relaxed bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/70">
+                Подсказка менеджеру: Клиент изучает связку Бухгалтерия + CFO. Сделайте акцент на бесплатном аудите и платежном календаре.
+            </p>
+        </div>
+
+        <!-- Лента событий в реальном времени -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5" id="telemetry-log-list">
+            <!-- Логи добавляются автоматически при действиях пользователя -->
+        </div>
+
+        <!-- Переключатель чистого режима для отправки клиенту в Telegram -->
+        <div class="p-4 border-t border-slate-800 bg-slate-950/60">
+            <button type="button" onclick="hideCrmForClient()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                Скрыть кнопку CRM перед отправкой клиенту
+            </button>
+            <p class="text-[10px] text-slate-500 text-center mt-1.5">
+                Чтобы вернуть панель менеджера, нажмите 3 раза на логотип FX
+            </p>
+        </div>
+    </aside>
+
+    <!-- TOAST-УВЕДОМЛЕНИЕ -->
+    <div id="toast-notification" class="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 animate-fade-in whitespace-nowrap">
+        Скопировано в буфер обмена
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И СПРАВОЧНИКИ (МОСКОВСКИЕ ТАРИФЫ)
+        // =========================================================================
+        const state = {
+            companyName: 'ООО «Вектор Логистик»',
+            clientName: 'Александр',
+            taxSystem: 'usn15', // patent | usn6 | usn15 | osno
+            focusMode: 'tandem', // shield | growth | tandem
+            revenueMln: 18,
+            operations: 140,
+            employees: 16,
+            addons: {
+                ved: false,
+                marketplace: false,
+                military: false
+            },
+            blindSpots: {
+                cashflow: true,
+                pnl: true,
+                unit: false
+            },
+            cfoModules: {
+                cashflow: true,
+                pnl: true,
+                unit: false,
+                strategy: false
+            },
+            roiRate: 3.5,
+            activeWeek: 1,
+            leadScore: 72,
+            telemetryLogs: []
+        };
+
+        // Конфигурация модулей CFO («Турбина»)
+        const CFO_MODULES_META = [
+            {
+                id: 'cashflow',
+                code: 'Модуль «Анти-разрыв»',
+                title: 'Платежный календарь и ДДС',
+                desc: 'Еженедельный контроль денежных потоков, согласование платежей и расчет безопасных дивидендов.',
+                basePrice: 35000,
+                revCoeff: 150,
+                roiBoost: 0.9
+            },
+            {
+                id: 'pnl',
+                code: 'Модуль «Реальная прибыль»',
+                title: 'Управленческий P&L (ОПиУ)',
+                desc: 'Ежемесячный отчет о реальной чистой прибыли по методу начисления с разбивкой по проектам и отделам.',
+                basePrice: 45000,
+                revCoeff: 200,
+                roiBoost: 1.2
+            },
+            {
+                id: 'unit',
+                code: 'Модуль «Маржа и цены»',
+                title: 'Юнит-экономика и ABC-анализ',
+                desc: 'Аудит рентабельности товаров, услуг и клиентов. Выявление скрытых убытков и точек роста чека.',
+                basePrice: 40000,
+                revCoeff: 150,
+                roiBoost: 1.1
+            },
+            {
+                id: 'strategy',
+                code: 'Модуль «Стратегия 12 мес.»',
+                title: 'Финмодель и план-факт',
+                desc: 'Динамическая финансовая модель на год, контроль исполнения бюджета и стратсессии с ведущим CFO.',
+                basePrice: 55000,
+                revCoeff: 250,
+                roiBoost: 1.3
+            }
+        ];
+
+        // Данные для Дорожной карты (Блок 5)
+        const ROADMAP_DATA = {
+            1: {
+                title: 'Неделя 1: Экспресс-аудит и безопасный прием дел',
+                ourWork: 'Проводим глубокую проверку текущей базы 1С за последние 3 года: ищем налоговые риски, переплаты и ошибки в первичке. Составляем акт приема-передачи с прошлым бухгалтером без конфликтов.',
+                artifact: 'Отчет «Карта налоговых рисков и резервов» + план-график закрытия.',
+                clientTime: '45 минут (одна установочная встреча и предоставление гостевого доступа к 1С и банк-клиенту).'
+            },
+            2: {
+                title: 'Неделя 2: Настройка контура «Броня» и архитектура справочников',
+                ourWork: 'Переводим учет в защищенный облачный контур, настраиваем автоматический обмен с банками и ЭДО. Параллельно CFO проектирует статьи управленческого учета (ДДС и ОПиУ) под специфику вашего бизнеса.',
+                artifact: 'Единый регламент документооборота и утвержденная структура управленческих отчетов.',
+                clientTime: '30 минут (согласование статей доходов/расходов и списка центров финансовой ответственности).'
+            },
+            3: {
+                title: 'Неделя 3: Сборка первых управленческих дашбордов и платежного календаря',
+                ourWork: 'Оцифровываем данные за прошлый закрытый месяц в формате управленческого учета. Запускаем платежный календарь и правила согласования заявок на расход.',
+                artifact: 'Первый управленческий отчет P&L (ОПиУ) и живой платежный календарь на 4 недели вперед.',
+                clientTime: '40 минут (разбор первых цифр с финансовым директором).'
+            },
+            4: {
+                title: 'Неделя 4: Защита финансовой стратегии и выход на регулярный ритм',
+                ourWork: 'Проводим первую полноценную финансовую сессию по итогам месяца, фиксируем точки роста маржинальности и переводим работу в штатный режим с четким SLA.',
+                artifact: 'Финансовый план на квартал и календарь контрольных точек собственника.',
+                clientTime: '35 минут (итоговая стратегическая встреча).'
+            }
+        };
+
+        // =========================================================================
+        // 2. МАТЕМАТИЧЕСКОЕ ЯДРО РАСЧЕТА (МОСКВА)
+        // =========================================================================
+        function formatRub(num) {
+            return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+        }
+
+        function calculatePricing() {
+            // 1. Расчет базовой бухгалтерии («Броня»)
+            const taxBases = {
+                patent: 18000,
+                usn6: 24000,
+                usn15: 32000,
+                osno: 48000
+            };
+
+            let accBase = taxBases[state.taxSystem];
+            accBase += state.revenueMln * 450;
+            if (state.operations > 40) {
+                accBase += Math.round((state.operations - 40) * 85);
+            }
+            if (state.employees > 3) {
+                accBase += (state.employees - 3) * 950;
+            }
+
+            let addonsSum = 0;
+            if (state.addons.ved) addonsSum += 15000;
+            if (state.addons.marketplace) addonsSum += 12000;
+            if (state.addons.military) addonsSum += 8000;
+
+            const accountingTotal = Math.round((accBase + addonsSum) / 500) * 500;
+
+            // 2. Расчет модульного CFO («Турбина»)
+            let activeCfoCount = 0;
+            let cfoRawTotal = 0;
+            const modulesDetails = [];
+
+            CFO_MODULES_META.forEach(mod => {
+                const modPrice = Math.round((mod.basePrice + state.revenueMln * mod.revCoeff) / 500) * 500;
+                const isSelected = Boolean(state.cfoModules[mod.id]);
+                if (isSelected) {
+                    activeCfoCount++;
+                    cfoRawTotal += modPrice;
+                }
+                modulesDetails.push({ ...mod, currentPrice: modPrice, isSelected });
+            });
+
+            // Пакетная скидка на CFO
+            let cfoDiscountRate = 0;
+            if (activeCfoCount === 2) cfoDiscountRate = 0.10;
+            else if (activeCfoCount === 3) cfoDiscountRate = 0.15;
+            else if (activeCfoCount === 4) cfoDiscountRate = 0.20;
+
+            const cfoFinalTotal = Math.round((cfoRawTotal * (1 - cfoDiscountRate)) / 500) * 500;
+            const grandTotal = accountingTotal + cfoFinalTotal;
+
+            // 3. Расчет ROI (Эффект от CFO)
+            const monthlyRevenueRub = state.revenueMln * 1000000;
+            const unlockedProfit = Math.round((monthlyRevenueRub * (state.roiRate / 100)) / 1000) * 1000;
+            const netGain = unlockedProfit - grandTotal;
+            const costSharePercent = unlockedProfit > 0
+                ? Math.min(95, Math.max(4, Math.round((grandTotal / unlockedProfit) * 100)))
+                : 100;
+            const roiMultiple = grandTotal > 0 ? (unlockedProfit / grandTotal).toFixed(1) : '0';
+
+            // 4. Сравнение со штатом в Москве
+            const inhouseAccNet = Math.round((135000 + Math.min(state.revenueMln * 850, 85000)) / 5000) * 5000;
+            const inhouseCfoNet = activeCfoCount > 0
+                ? Math.round((230000 + Math.min(state.revenueMln * 1300, 150000)) / 5000) * 5000
+                : 0;
+
+            const salariesNet = inhouseAccNet + inhouseCfoNet;
+            const payrollTaxes = Math.round((salariesNet * 0.43) / 1000) * 1000;
+            const overhead = activeCfoCount > 0 ? 55000 : 32000;
+
+            const inhouseMonthlyTotal = salariesNet + payrollTaxes + overhead;
+            const monthlySavings = Math.max(0, inhouseMonthlyTotal - grandTotal);
+            const annualSavings = monthlySavings * 12;
+
+            return {
+                accountingTotal,
+                cfoRawTotal,
+                cfoFinalTotal,
+                cfoDiscountRate,
+                activeCfoCount,
+                modulesDetails,
+                grandTotal,
+                unlockedProfit,
+                netGain,
+                costSharePercent,
+                roiMultiple,
+                inhouseAccNet,
+                inhouseCfoNet,
+                payrollTaxes,
+                overhead,
+                inhouseMonthlyTotal,
+                monthlySavings,
+                annualSavings
+            };
+        }
+
+        // =========================================================================
+        // 3. ОБНОВЛЕНИЕ ИНТЕРФЕЙСА (RENDER)
+        // =========================================================================
+        function renderAll() {
+            const calc = calculatePricing();
+
+            // Обновление названия компании в шапке и в Hero-карточке
+            document.getElementById('header-company-name').textContent = state.companyName;
+            document.getElementById('header-client-name').textContent = ' • ' + state.clientName;
+            document.getElementById('hero-company-name').textContent = state.companyName;
+            document.getElementById('hero-client-name').textContent = '• ' + state.clientName;
+
+            // Обновление кнопок фокуса
+            ['shield', 'growth', 'tandem'].forEach(mode => {
+                const btn = document.getElementById('focus-' + mode);
+                if (!btn) return;
+                if (state.focusMode === mode) {
+                    btn.className = 'focus-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-900 shadow-2xs transition text-center';
+                } else {
+                    btn.className = 'focus-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-slate-600 hover:text-slate-900 transition text-center';
+                }
+            });
+
+            // Обновление кнопок системы налогообложения
+            document.querySelectorAll('.tax-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-tax') === state.taxSystem;
+                if (isSelected) {
+                    btn.className = 'tax-btn py-2.5 px-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-left transition shadow-2xs min-h-[56px]';
+                } else {
+                    btn.className = 'tax-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-left transition min-h-[56px]';
+                }
+            });
+
+            // Обновление значений слайдеров
+            document.getElementById('val-revenue').textContent = state.revenueMln + ' млн ₽';
+            document.getElementById('val-operations').textContent = state.operations + ' шт.';
+            document.getElementById('val-employees').textContent = state.employees + ' чел.';
+
+            // Обновление карточек диагностики слепых зон
+            ['cashflow', 'pnl', 'unit'].forEach(key => {
+                const isBlind = state.blindSpots[key];
+                const card = document.getElementById('diag-card-' + key);
+                const btnYes = document.getElementById('diag-btn-' + key + '-yes');
+                const btnNo = document.getElementById('diag-btn-' + key + '-no');
+
+                if (isBlind) {
+                    card.className = 'rounded-xl border border-amber-300 bg-amber-50/50 p-4 flex flex-col justify-between transition';
+                    btnYes.className = 'flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-500 hover:text-slate-800 transition active:scale-[0.98] cursor-pointer';
+                    btnNo.className = 'flex-1 py-2.5 px-2 rounded-lg text-xs font-semibold border border-amber-600 bg-amber-600 text-white transition active:scale-[0.98] cursor-pointer';
+                } else {
+                    card.className = 'rounded-xl border border-slate-200 bg-slate-50/40 p-4 flex flex-col justify-between transition';
+                    btnYes.className = 'flex-1 py-2.5 px-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-800 text-white transition active:scale-[0.98] cursor-pointer';
+                    btnNo.className = 'flex-1 py-2.5 px-2 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-500 hover:text-slate-800 transition active:scale-[0.98] cursor-pointer';
+                }
+            });
+
+            // Обновление колонки «Броня»
+            document.getElementById('accounting-total-price').textContent = formatRub(calc.accountingTotal);
+
+            // Обновление колонки «Турбина» (Модули CFO)
+            document.getElementById('cfo-total-price').textContent = formatRub(calc.cfoFinalTotal);
+            const rawPriceEl = document.getElementById('cfo-raw-price');
+            const discountBadgeEl = document.getElementById('cfo-discount-badge');
+
+            if (calc.cfoDiscountRate > 0) {
+                rawPriceEl.textContent = formatRub(calc.cfoRawTotal);
+                rawPriceEl.classList.remove('hidden');
+                discountBadgeEl.textContent = `Пакетная выгода -${Math.round(calc.cfoDiscountRate * 100)}%`;
+                discountBadgeEl.classList.remove('hidden');
+            } else {
+                rawPriceEl.classList.add('hidden');
+                discountBadgeEl.classList.add('hidden');
+            }
+
+            // Рендер карточек модулей CFO
+            const modulesGrid = document.getElementById('cfo-modules-grid');
+            modulesGrid.innerHTML = calc.modulesDetails.map(mod => {
+                const isRecommended = state.blindSpots[mod.id] === true;
+                const borderClass = mod.isSelected
+                    ? 'border-emerald-600 bg-emerald-50/35 ring-1 ring-emerald-600'
+                    : 'border-slate-200 bg-white hover:border-slate-300';
+
+                return `
+                    <div role="button" tabindex="0" onclick="toggleCfoModule('${mod.id}')" class="cursor-pointer rounded-xl border p-4 transition flex flex-col justify-between select-none active:scale-[0.99] ${borderClass}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-emerald-700">${mod.code}</span>
+                                <div class="w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${mod.isSelected ? 'bg-emerald-600' : 'bg-slate-200'}">
+                                    <div class="w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform ${mod.isSelected ? 'translate-x-4' : 'translate-x-0'}"></div>
+                                </div>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 mt-1">${mod.title}</h4>
+                            ${isRecommended ? `<div class="inline-block mt-1.5 text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Рекомендовано по диагностике</div>` : ''}
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">${mod.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] font-medium ${mod.isSelected ? 'text-emerald-700' : 'text-slate-400'}">${mod.isSelected ? '✓ Подключено' : '+ Добавить модуль'}</span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">+${formatRub(mod.currentPrice)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Обновление Блока 3: Симулятор ROI
+            const roiActiveView = document.getElementById('roi-active-view');
+            const roiEmptyView = document.getElementById('roi-empty-view');
+
+            if (calc.activeCfoCount > 0) {
+                roiActiveView.classList.remove('hidden');
+                roiEmptyView.classList.add('hidden');
+
+                let scenarioName = 'Реалистичный';
+                if (state.roiRate <= 2.5) scenarioName = 'Осторожный';
+                else if (state.roiRate >= 5.0) scenarioName = 'Амбициозный';
+
+                document.getElementById('roi-scenario-label').textContent = `${scenarioName} (${state.roiRate}%)`;
+                document.getElementById('roi-unlocked-profit').textContent = '+' + formatRub(calc.unlockedProfit);
+                document.getElementById('roi-total-cost').textContent = formatRub(calc.grandTotal);
+                document.getElementById('roi-net-gain').textContent = (calc.netGain >= 0 ? '+' : '') + formatRub(calc.netGain);
+                document.getElementById('roi-cost-share').textContent = `Наши услуги — всего ${calc.costSharePercent}% от новой прибыли`;
+                document.getElementById('roi-multiple-badge').textContent = `Окупаемость ×${calc.roiMultiple}`;
+
+                document.getElementById('roi-bar-cost').style.width = calc.costSharePercent + '%';
+                document.getElementById('roi-bar-profit').style.width = (100 - calc.costSharePercent) + '%';
+            } else {
+                roiActiveView.classList.add('hidden');
+                roiEmptyView.classList.remove('hidden');
+                const missed = Math.round((state.revenueMln * 1000000 * 0.03) / 1000) * 1000;
+                document.getElementById('roi-missed-amount').textContent = formatRub(missed) + '/мес';
+            }
+
+            // Обновление Блока 4: Баттл «Штат vs Наш Тандем»
+            document.getElementById('battle-annual-savings').textContent = formatRub(calc.annualSavings);
+            document.getElementById('inhouse-monthly-total').textContent = formatRub(calc.inhouseMonthlyTotal);
+            document.getElementById('inhouse-acc-salary').textContent = formatRub(calc.inhouseAccNet);
+
+            // Мобильная компактная сводка сравнения
+            document.getElementById('mobile-inhouse-summary').textContent = formatRub(calc.inhouseMonthlyTotal) + '/мес';
+            document.getElementById('mobile-our-summary').textContent = formatRub(calc.grandTotal) + '/мес';
+
+            const inhouseCfoRow = document.getElementById('inhouse-cfo-row');
+            if (calc.inhouseCfoNet > 0) {
+                inhouseCfoRow.classList.remove('hidden');
+                document.getElementById('inhouse-cfo-salary').textContent = formatRub(calc.inhouseCfoNet);
+            } else {
+                inhouseCfoRow.classList.add('hidden');
+            }
+
+            document.getElementById('inhouse-taxes').textContent = '+' + formatRub(calc.payrollTaxes);
+            document.getElementById('inhouse-overhead').textContent = '+' + formatRub(calc.overhead);
+
+            document.getElementById('our-monthly-total').textContent = formatRub(calc.grandTotal);
+            document.getElementById('our-acc-part').textContent = formatRub(calc.accountingTotal);
+            document.getElementById('our-cfo-part').textContent = formatRub(calc.cfoFinalTotal);
+
+            const ratioPercent = Math.min(95, Math.max(15, Math.round((calc.grandTotal / calc.inhouseMonthlyTotal) * 100)));
+            document.getElementById('our-cost-bar').style.width = ratioPercent + '%';
+            document.getElementById('mobile-our-bar').style.width = ratioPercent + '%';
+
+            // Обновление Блока 5: Дорожная карта
+            renderRoadmap();
+
+            // Обновление Sticky Footer
+            const cfoWord = calc.activeCfoCount === 0
+                ? 'Только «Броня» (Бухгалтерия)'
+                : `Броня + ${calc.activeCfoCount} ${getModulesNoun(calc.activeCfoCount)} CFO`;
+            document.getElementById('footer-config-label').textContent = cfoWord;
+
+            const footerDiscountTag = document.getElementById('footer-discount-tag');
+            if (calc.cfoDiscountRate > 0) {
+                footerDiscountTag.textContent = `(-${Math.round(calc.cfoDiscountRate * 100)}% на CFO)`;
+                footerDiscountTag.classList.remove('hidden');
+            } else {
+                footerDiscountTag.classList.add('hidden');
+            }
+
+            document.getElementById('footer-total-price').textContent = formatRub(calc.grandTotal);
+            document.getElementById('footer-annual-savings').textContent = '+' + formatRub(calc.annualSavings) + '/год';
+        }
+
+        function getModulesNoun(count) {
+            if (count === 1) return 'модуль';
+            if (count >= 2 && count <= 4) return 'модуля';
+            return 'модулей';
+        }
+
+        function renderRoadmap() {
+            [1, 2, 3, 4].forEach(w => {
+                const tab = document.getElementById('week-tab-' + w);
+                if (!tab) return;
+                if (w === state.activeWeek) {
+                    tab.className = 'week-tab p-2.5 sm:p-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-left transition shadow-2xs min-h-[56px]';
+                } else {
+                    tab.className = 'week-tab p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-left transition min-h-[56px]';
+                }
+            });
+
+            const data = ROADMAP_DATA[state.activeWeek];
+            const container = document.getElementById('roadmap-content');
+            container.innerHTML = `
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${data.title}</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/70">
+                        <div class="font-semibold text-slate-400 uppercase text-[10px] tracking-wider mb-1">Что делает команда FINAXIS</div>
+                        <p class="text-slate-700 leading-relaxed">${data.ourWork}</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/70">
+                        <div class="font-semibold text-emerald-700 uppercase text-[10px] tracking-wider mb-1">Результат недели (артефакт)</div>
+                        <p class="text-slate-800 font-medium leading-relaxed">${data.artifact}</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/70">
+                        <div class="font-semibold text-slate-400 uppercase text-[10px] tracking-wider mb-1">Участие собственника</div>
+                        <p class="text-slate-700 leading-relaxed">${data.clientTime}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 4. ОБРАБОТЧИКИ СОБЫТИЙ ИНТЕРФЕЙСА
+        // =========================================================================
+        function adjustParam(param, delta) {
+            const sliderMap = {
+                revenue: 'slider-revenue',
+                operations: 'slider-operations',
+                employees: 'slider-employees'
+            };
+            const slider = document.getElementById(sliderMap[param]);
+            if (!slider) return;
+            const min = parseInt(slider.min, 10);
+            const max = parseInt(slider.max, 10);
+            const nextVal = Math.min(max, Math.max(min, parseInt(slider.value, 10) + delta));
+            slider.value = nextVal;
+            handleParamChange();
+        }
+
+        function handleParamChange() {
+            state.revenueMln = parseInt(document.getElementById('slider-revenue').value, 10);
+            state.operations = parseInt(document.getElementById('slider-operations').value, 10);
+            state.employees = parseInt(document.getElementById('slider-employees').value, 10);
+            state.roiRate = parseFloat(document.getElementById('slider-roi-rate').value);
+
+            state.addons.ved = document.getElementById('addon-ved').checked;
+            state.addons.marketplace = document.getElementById('addon-marketplace').checked;
+            state.addons.military = document.getElementById('addon-military').checked;
+
+            logTelemetry(`Параметры обновлены: выручка ${state.revenueMln} млн ₽, ${state.operations} опер., ${state.employees} сотр.`, 1);
+            renderAll();
+        }
+
+        function setTaxSystem(tax) {
+            state.taxSystem = tax;
+            const labels = { patent: 'Патент', usn6: 'УСН 6%', usn15: 'УСН Д-Р 15%', osno: 'ОСНО с НДС' };
+            logTelemetry(`Выбрана система налогообложения: ${labels[tax]}`, 2);
+            renderAll();
+        }
+
+        function setFocusMode(mode) {
+            state.focusMode = mode;
+            if (mode === 'shield') {
+                state.cfoModules = { cashflow: false, pnl: false, unit: false, strategy: false };
+                logTelemetry('Фокус: Только порядок и защита («Броня»)', 1);
+            } else if (mode === 'growth') {
+                state.cfoModules = { cashflow: true, pnl: true, unit: state.blindSpots.unit, strategy: false };
+                logTelemetry('Фокус: Рост прибыли (подключены модули CFO)', 4);
+            } else {
+                state.cfoModules = { cashflow: true, pnl: true, unit: true, strategy: false };
+                logTelemetry('Фокус: Полный контроль (3 модуля CFO)', 5);
+            }
+            renderAll();
+        }
+
+        function toggleBlindSpot(key, isBlind) {
+            state.blindSpots[key] = isBlind;
+            if (isBlind) {
+                state.cfoModules[key] = true;
+                logTelemetry(`Диагностика: выявлена слепая зона (${key}) → автоподбор модуля CFO`, 4);
+            } else {
+                logTelemetry(`Диагностика: клиент отметил контроль в зоне (${key})`, 1);
+            }
+            renderAll();
+        }
+
+        function toggleCfoModule(moduleId) {
+            state.cfoModules[moduleId] = !state.cfoModules[moduleId];
+            const meta = CFO_MODULES_META.find(m => m.id === moduleId);
+            const actionText = state.cfoModules[moduleId] ? 'Включил' : 'Отключил';
+            logTelemetry(`${actionText} модуль CFO: «${meta.title}»`, state.cfoModules[moduleId] ? 3 : -1);
+            renderAll();
+        }
+
+        function applyCfoPreset(preset, shouldLog = true) {
+            if (preset === 'none') {
+                state.cfoModules = { cashflow: false, pnl: false, unit: false, strategy: false };
+                if (shouldLog) logTelemetry('Сбросил модули CFO (оставил только бухгалтерию)', -2);
+            } else if (preset === 'recommended') {
+                state.cfoModules = {
+                    cashflow: true,
+                    pnl: true,
+                    unit: state.blindSpots.unit,
+                    strategy: false
+                };
+                if (shouldLog) logTelemetry('Выбрал пресет «Рекомендованный тандем»', 4);
+            } else if (preset === 'all') {
+                state.cfoModules = { cashflow: true, pnl: true, unit: true, strategy: true };
+                if (shouldLog) logTelemetry('Активировал пакет «Полный контроль CFO (-20%)»', 6);
+            }
+            renderAll();
+        }
+
+        function selectRoadmapWeek(week) {
+            state.activeWeek = week;
+            logTelemetry(`Изучает дорожную карту запуска: Неделя ${week}`, 2);
+            renderRoadmap();
+        }
+
+        // =========================================================================
+        // 5. МОДАЛЬНЫЕ ОКНА (ПЕРСОНАЛИЗАЦИЯ, ЗАЯВКА, ZOOM, СВОДКА PDF)
+        // =========================================================================
+        function openPersonalizeModal() {
+            document.getElementById('input-company-name').value = state.companyName;
+            document.getElementById('input-client-name').value = state.clientName;
+            const modal = document.getElementById('personalize-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePersonalizeModal() {
+            const modal = document.getElementById('personalize-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function savePersonalization() {
+            const comp = document.getElementById('input-company-name').value.trim();
+            const client = document.getElementById('input-client-name').value.trim();
+            if (comp) state.companyName = comp;
+            if (client) state.clientName = client;
+            closePersonalizeModal();
+            logTelemetry(`Персонализация обновлена: ${state.companyName} (${state.clientName})`, 2);
+            renderAll();
+            showToast('Данные компании обновлены');
+        }
+
+        function openActionModal(type) {
+            const calc = calculatePricing();
+            const modal = document.getElementById('action-modal');
+            const titleEl = document.getElementById('modal-title');
+            const bodyEl = document.getElementById('modal-body');
+
+            const selectedMods = calc.modulesDetails.filter(m => m.isSelected);
+            const modsListText = selectedMods.length > 0
+                ? selectedMods.map(m => `• ${m.title} (${formatRub(m.currentPrice)})`).join('\n')
+                : '• Без модулей CFO (только бухгалтерский контур)';
+
+            if (type === 'audit') {
+                logTelemetry('Открыл форму: Фиксация условий + Бесплатный аудит', 12);
+                titleEl.textContent = 'Фиксация расчёта + Бесплатный аудит';
+                bodyEl.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs space-y-1.5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Компания:</span>
+                                <span class="font-semibold text-slate-900">${state.companyName}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Конфигурация:</span>
+                                <span class="font-semibold text-slate-900">Броня + ${calc.activeCfoCount} мод. CFO</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Фиксированная стоимость:</span>
+                                <span class="font-bold text-emerald-700 tabular-nums">${formatRub(calc.grandTotal)} / мес</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Мы закрепим за вами этот расчёт на 14 дней и проведём бесплатный экспресс-аудит вашей базы 1С с картой налоговых резервов.
+                        </p>
+
+                        <form onsubmit="submitLeadForm(event, 'audit')" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Телефон или Telegram (@username)</label>
+                                <input type="text" id="lead-contact-input" required placeholder="+7 (999) 000-00-00 или @username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-slate-900">
+                            </div>
+                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-3 rounded-xl transition">
+                                Зафиксировать условия и заказать аудит
+                            </button>
+                        </form>
+                    </div>
+                `;
+            } else if (type === 'zoom') {
+                logTelemetry('Открыл форму: Zoom-разбор с ведущим CFO', 10);
+                titleEl.textContent = 'Zoom-встреча с ведущим CFO (15 минут)';
+                bodyEl.innerHTML = `
+                    <div class="space-y-4">
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Финансовый директор разберёт вашу текущую структуру учёта, покажет примеры управленческих отчётов ДДС / P&L для вашей отрасли и ответит на вопросы по внедрению.
+                        </p>
+                        <form onsubmit="submitLeadForm(event, 'zoom')" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Куда прислать ссылку на Zoom?</label>
+                                <input type="text" id="lead-contact-input" required placeholder="Telegram (@username) или телефон" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:border-slate-900">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold py-3 rounded-xl transition">
+                                Согласовать время встречи
+                            </button>
+                        </form>
+                    </div>
+                `;
+            } else if (type === 'pdf') {
+                logTelemetry('Открыл сводку расчёта для согласования / PDF', 8);
+                titleEl.textContent = 'Сводка конфигурации для партнёра / PDF';
+                const summaryPlain = `Коммерческое предложение FINAXIS для ${state.companyName}\n` +
+                    `Параметры: выручка ${state.revenueMln} млн ₽/мес, ${state.operations} опер., ${state.employees} сотр.\n` +
+                    `1. Бухгалтерский аутсорсинг («Броня»): ${formatRub(calc.accountingTotal)}/мес\n` +
+                    `2. Модули CFO («Турбина»):\n${modsListText}\n` +
+                    `Итого в месяц: ${formatRub(calc.grandTotal)} (экономия vs штат: ${formatRub(calc.annualSavings)}/год)`;
+
+                bodyEl.innerHTML = `
+                    <div id="print-summary-area" class="space-y-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2">
+                            <div class="font-bold text-slate-900 text-sm">${state.companyName} — Расчёт FINAXIS</div>
+                            <div class="text-slate-500">Выручка: ${state.revenueMln} млн ₽/мес • Операций: ${state.operations} • Штат: ${state.employees} чел.</div>
+                            <div class="pt-2 border-t border-slate-200 flex justify-between">
+                                <span>Бухгалтерия («Броня»):</span>
+                                <span class="font-semibold tabular-nums">${formatRub(calc.accountingTotal)}/мес</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Модульный CFO (${calc.activeCfoCount} мод.):</span>
+                                <span class="font-semibold text-emerald-700 tabular-nums">${formatRub(calc.cfoFinalTotal)}/мес</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
+                                <span>Итого бюджет:</span>
+                                <span class="tabular-nums">${formatRub(calc.grandTotal)}/мес</span>
+                            </div>
+                            <div class="text-[11px] text-emerald-700 font-medium">
+                                Выгода по сравнению со штатом в Москве: ${formatRub(calc.annualSavings)} в год
+                            </div>
+                        </div>
+
+                        <textarea id="summary-copy-buffer" class="sr-only" readonly>${summaryPlain}</textarea>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 no-print">
+                            <button type="button" onclick="copyProposalSummary()" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                                Скопировать текст для Telegram
+                            </button>
+                            <button type="button" onclick="window.print()" class="w-full py-3 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+                                Сохранить / Печать PDF
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeActionModal() {
+            const modal = document.getElementById('action-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitLeadForm(event, sourceType) {
+            event.preventDefault();
+            const contactVal = document.getElementById('lead-contact-input').value.trim();
+            logTelemetry(`ЗАЯВКА (${sourceType.toUpperCase()}): ${contactVal}`, 20);
+            const bodyEl = document.getElementById('modal-body');
+            bodyEl.innerHTML = `
+                <div class="text-center py-4 space-y-3">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900">Расчёт зафиксирован за ${state.companyName}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Ведущий финансовый директор FINAXIS свяжется с вами по контакту <strong>${contactVal}</strong> в течение 20 минут в рабочее время.
+                    </p>
+                    <button type="button" onclick="closeActionModal()" class="mt-2 w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+                        Вернуться к расчёту
+                    </button>
+                </div>
+            `;
+        }
+
+        function copyProposalSummary() {
+            const textarea = document.getElementById('summary-copy-buffer');
+            if (!textarea) return;
+            textarea.classList.remove('sr-only');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Сводка скопирована — можно вставить в чат');
+                logTelemetry('Скопировал текстовую сводку КП в буфер обмена', 6);
+            } catch (err) {
+                showToast('Не удалось скопировать автоматически');
+            }
+            textarea.classList.add('sr-only');
+        }
+
+        // =========================================================================
+        // 6. СИСТЕМА ПОВЕДЕНЧЕСКОЙ ТЕЛЕМЕТРИИ (БЛОК 7) И РЕЖИМ КЛИЕНТА
+        // =========================================================================
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+
+        function handleLogoTap() {
+            logoTapCount++;
+            clearTimeout(logoTapTimer);
+            logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 900);
+            if (logoTapCount >= 3) {
+                logoTapCount = 0;
+                const crmBtn = document.getElementById('crm-header-btn');
+                crmBtn.classList.remove('hidden');
+                showToast('Режим менеджера: панель CRM восстановлена');
+            }
+        }
+
+        function hideCrmForClient() {
+            document.getElementById('crm-header-btn').classList.add('hidden');
+            const drawer = document.getElementById('telemetry-drawer');
+            drawer.classList.add('translate-x-full');
+            showToast('Кнопка CRM скрыта — можно отправлять клиенту');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function toggleTelemetryDrawer() {
+            const drawer = document.getElementById('telemetry-drawer');
+            drawer.classList.toggle('translate-x-full');
+        }
+
+        function logTelemetry(message, scoreDelta = 0) {
+            state.leadScore = Math.min(100, Math.max(10, state.leadScore + scoreDelta));
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+
+            state.telemetryLogs.unshift({
+                time: timeStr,
+                text: message,
+                delta: scoreDelta
+            });
+
+            if (state.telemetryLogs.length > 25) {
+                state.telemetryLogs.pop();
+            }
+
+            document.getElementById('lead-score-pill').textContent = state.leadScore;
+            document.getElementById('drawer-score-text').textContent = `${state.leadScore} / 100`;
+            document.getElementById('drawer-score-bar').style.width = `${state.leadScore}%`;
+
+            const hintEl = document.getElementById('drawer-sales-hint');
+            const activeCfoCount = Object.values(state.cfoModules).filter(Boolean).length;
+            if (activeCfoCount >= 3) {
+                hintEl.textContent = 'Подсказка менеджеру: Клиент настроен на комплексное управление (3+ модуля CFO). Предложите стратсессию с партнером.';
+            } else if (activeCfoCount === 0) {
+                hintEl.textContent = 'Подсказка менеджеру: Клиент отключил CFO. При звонке уточните, как сейчас контролируются кассовые разрывы.';
+            } else {
+                hintEl.textContent = `Подсказка менеджеру: Интерес к «Броня + ${activeCfoCount} мод. CFO». Главный аргумент — окупаемость и экономия vs штат в Москве.`;
+            }
+
+            const listEl = document.getElementById('telemetry-log-list');
+            listEl.innerHTML = state.telemetryLogs.map(item => `
+                <div class="text-xs bg-slate-800/70 border border-slate-700/60 rounded-lg p-2.5">
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+                        <span class="tabular-nums">${item.time}</span>
+                        ${item.delta !== 0 ? `<span class="${item.delta > 0 ? 'text-emerald-400' : 'text-amber-400'} font-semibold">${item.delta > 0 ? '+' : ''}${item.delta} баллов</span>` : ''}
+                    </div>
+                    <div class="text-slate-200 leading-snug">${item.text}</div>
+                </div>
+            `).join('');
+        }
+
+        // Инициализация при загрузке
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('client') === '1') {
+                document.getElementById('crm-header-btn').classList.add('hidden');
+            }
+            logTelemetry('Клиент открыл персональную ссылку КП', 5);
+            renderAll();
+        });
+    </script>
+</body>
+</html>
